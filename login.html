@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Event Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+
+    <style>
+        .main-box {
+            height: 100vh;
+            display: flex;
+            background: url(https://cdn.prod.website-files.com/63d06722a6f6c82db2e3292f/6580ecddedf3ea709ba8b261_AdobeStock_611721674.jpeg) no-repeat center center/cover;
+        }
+
+        .main-box::before {
+            content: "";
+            background-color: black;
+            opacity: 0.5;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .input-box {
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-family: Georgia, 'Times New Roman';
+            padding-top: 10%;
+        }
+
+        .logo-container {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .logo-container img {
+            width: 150px;
+            height: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="logo-container">
+        <img src="../theevent/assets/img/logo.png" alt="Logo">
+    </div>
+
+    <div class="container-fluid main-box align-items-center justify-content-center">
+        <div class="row col-lg-6 col-md-12 align-items-center justify-content-center">
+            <div class="col-lg-7 col-md-12 text-left text-white input-box" style="border: 1px solid;">
+
+                <h1>Log in</h1>
+                <hr>
+
+                <form>
+
+                    <!-- New User/Admin Dropdown -->
+                    <div class="pt-2">
+                        <label class="form-control-label">Login As</label>
+                        <select id="role" class="form-control" required>
+                            <option value="">Select Role</option>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="form-control-label">Username / Email</label>
+                        <input type="email" class="form-control" id="email" placeholder="Username / Email" required>
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="form-control-label">Password</label>
+                        <input type="password" class="form-control" id="password" placeholder="Password" required>
+                    </div>
+
+                    <div class="pl-4 pt-4">
+                        <input class="form-check-input" type="checkbox" id="flexCheckDefault">
+                        <label class="form-control-label">Keep me logged in</label>
+                    </div>
+
+                    <div>
+                        <button type="button" id="submit" class="btn btn-primary btn-md pl-4 pr-4 badge-pill">Log
+                            in</button>
+                    </div>
+
+                    <hr>
+
+                    <p class="text-white pl-2"><a href="../examples/Forgot_password.html">Forget Password?</a></p>
+                    <p class="text-white pl-2">Already have an Account? <a href="Signup.html">Sign In</a></p>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        $(document).ready(function () {
+            $("#submit").on("click", function (e) {
+                e.preventDefault();
+
+                const email = $("#email").val().trim();
+                const password = $("#password").val().trim();
+
+                if (!email || !password) {
+                    Swal.fire("Missing Fields", "Please fill all fields!", "warning");
+                    return;
+                }
+
+                $.ajax({
+    url: "/examples/login.py", // Must point to Python CGI
+    type: "POST",
+    data: {
+        email: $("#email").val().trim(),
+        password: $("#password").val().trim()
+    },
+    dataType: "text",
+    success: function(res) {
+        if (res.startsWith("redirect|")) {
+            const parts = res.split("|");
+            const role = parts[1];
+            const username = parts[2];
+            const email = parts[3];
+
+            // Save to localStorage
+            localStorage.setItem("userProfile", JSON.stringify({ role, username, email }));
+
+            // Redirect to dashboard
+            window.location.href = "dashboard.html";
+        } else if (res.includes("invalid")) {
+            Swal.fire("Login Failed", "Invalid email or password!", "error");
+        } else {
+            Swal.fire("Error", res, "error");
+        }
+    },
+    error: function(xhr) {
+        Swal.fire("Server Error", `Status: ${xhr.status}\nMessage: ${xhr.statusText}`, "error");
+    }
+});
+
+            });
+        });
+    </script>
+
+
+</body>
+
+</html>
